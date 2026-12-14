@@ -71,4 +71,4 @@ python3 -m json.tool basalt_config.json > /dev/null
 echo "OK: basalt_config.json updated and valid"
 
 # Note: Stop the background process on port 8000 first if you want this foreground server to bind to 8000.
-build/bin/basalt serve --config basalt_config.json --port 8000
+bin/basalt serve --config basalt_config.json --port 8000
