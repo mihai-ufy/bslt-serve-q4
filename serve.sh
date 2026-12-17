@@ -81,4 +81,4 @@ EOF
 python3 -m json.tool basalt_config.json > /dev/null
 echo "OK: basalt_config.json updated (${MODEL_FILE}, max-context=${MAX_CONTEXT}, max-running=${MAX_RUNNING} on ${HOST}:${PORT})"
 
-exec build/bin/basalt serve --config basalt_config.json
+exec bin/basalt serve --config basalt_config.json
