@@ -4,8 +4,29 @@ set -euo pipefail
 WORKSPACE="${WORKSPACE:-/workspace}"
 REPO_DIR="${WORKSPACE}/basalt"
 MODEL_REPO="jesdga/Qwen4-35B-A3B-Basalt"
-MODEL_FILE="Qwen4-35B-A3B-NVFP4.basalt"
-LOG_FILE="${WORKSPACE}/basalt-server-$(date +%Y%m%d-%H%M%S).log"
+
+# Default: MXFP8 (~57.6 GiB, higher accuracy). Override with QUANT=NVFP4 if you want more headroom/speed.
+QUANT="${QUANT:-MXFP8}"
+case "${QUANT}" in
+  MXFP8|mxfp8)
+    MODEL_FILE="Qwen4-35B-A3B-MXFP8.basalt"
+    ALIAS="qwen4-mxfp8"
+    ;;
+  NVFP4|nvfp4)
+    MODEL_FILE="Qwen4-35B-A3B-NVFP4.basalt"
+    ALIAS="qwen4-nvfp4"
+    ;;
+  *)
+    echo "Unsupported QUANT='${QUANT}'. Use MXFP8 or NVFP4." >&2
+    exit 1
+    ;;
+esac
+
+HOST="${HOST:-127.0.0.1}"
+PORT="${PORT:-8000}"           # Matches your SSH tunnel: -L 127.0.0.1:8000:127.0.0.1:8000
+MAX_CONTEXT="${MAX_CONTEXT:-524288}"
+MAX_RUNNING="${MAX_RUNNING:-2}"
+KV_TYPE="${KV_TYPE:-nvfp4}"
 
 mkdir -p "${WORKSPACE}"
 cd "${WORKSPACE}"
@@ -19,38 +40,28 @@ cd "${REPO_DIR}"
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 
-cd "${REPO_DIR}"
 if ! command -v hf >/dev/null 2>&1; then
   python3 -m pip install -q huggingface_hub
 fi
+
 hf download "${MODEL_REPO}" "${MODEL_FILE}" --local-dir models
 
-nohup build/bin/basalt serve \
-  --model "models/${MODEL_FILE}" \
-  --alias Qwen4-35B-A3B-Spark \
-  --host 127.0.0.1 \
-  --port 8000 \
-  --kv int8 \
-  --max-context 131072 \
-  --reasoning-effort xhigh \
-  > "${LOG_FILE}" 2>&1 < /dev/null &
-
 if [ -f basalt_config.json ]; then
-  cp basalt_config.json basalt_config.json.bak
+  cp basalt_config.json "basalt_config.json.bak.$(date +%Y%m%d-%H%M%S)"
 fi
 
-cat << 'EOF' > basalt_config.json
+cat << EOF > basalt_config.json
 {
   "version": 2,
   "models": [
     {
-      "model": "models/Qwen4-35B-A3B-NVFP4.basalt",
-      "alias": "qwen4",
+      "model": "models/${MODEL_FILE}",
+      "alias": "${ALIAS}",
       "gpu": "0",
-      "max-context": 262144,
-      "kv": "nvfp4",
+      "max-context": ${MAX_CONTEXT},
+      "kv": "${KV_TYPE}",
       "vision": "dynamic",
-      "max-running": 24,
+      "max-running": ${MAX_RUNNING},
       "answer-room": 16384,
       "reasoning-effort": "xhigh",
       "relaxed-drafting": 0.5
@@ -61,14 +72,13 @@ cat << 'EOF' > basalt_config.json
     "vram-reserve-mib": 700
   },
   "server": {
-    "host": "127.0.0.1",
-    "port": 8080
+    "host": "${HOST}",
+    "port": ${PORT}
   }
 }
 EOF
 
 python3 -m json.tool basalt_config.json > /dev/null
-echo "OK: basalt_config.json updated and valid"
+echo "OK: basalt_config.json updated (${MODEL_FILE}, max-context=${MAX_CONTEXT}, max-running=${MAX_RUNNING} on ${HOST}:${PORT})"
 
-# Note: Stop the background process on port 8000 first if you want this foreground server to bind to 8000.
-bin/basalt serve --config basalt_config.json --port 8000
+exec build/bin/basalt serve --config basalt_config.json
