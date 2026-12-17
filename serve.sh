@@ -25,7 +25,7 @@ esac
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8000}"           # Matches your SSH tunnel: -L 127.0.0.1:8000:127.0.0.1:8000
 MAX_CONTEXT="${MAX_CONTEXT:-524288}"
-MAX_RUNNING="${MAX_RUNNING:-2}"
+MAX_RUNNING="${MAX_RUNNING:-8}"
 KV_TYPE="${KV_TYPE:-nvfp4}"
 
 mkdir -p "${WORKSPACE}"
