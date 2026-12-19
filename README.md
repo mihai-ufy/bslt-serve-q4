@@ -5,6 +5,11 @@ chmod +x bslt-serve-q4/serve.sh
 ./bslt-serve-q4/serve.sh
 
 QUANT=NVFP4 ./bslt-serve-q4/serve.sh
+
+
+## muse
+chmod +x bslt-serve-q4/serve-muse.sh
+./bslt-serve-q4/serve-muse.sh
 ```
 
 
