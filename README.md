@@ -9,7 +9,7 @@ flowchart LR
     subgraph Server["Remote GPU Host"]
         subgraph Stack["bslt-serve-q4"]
             Q4["Qwen 4\n(serve.sh / NVFP4)"]
-            MUSE["Muse\n(run-megine-muse.sh / serve-muse.sh)"]
+            MUSE["Muse\n(serve-muse.sh)"]
         end
         CUDA["CUDA Runtime\n(/opt/cuda -> cuda-13.2)"]
     end
@@ -35,13 +35,6 @@ QUANT=NVFP4 ./bslt-serve-q4/serve.sh
 ```
 
 ## Run Variants
-
-### Muse DFlash
-
-```bash
-chmod +x bslt-serve-q4/run-megine-muse.sh
-./bslt-serve-q4/run-megine-muse.sh
-```
 
 ### Muse Glimmer Basalt
 
@@ -71,5 +64,5 @@ If a script requires a newer CUDA version (for example, `13.4`) than the default
 
 ```bash
 ln -s /usr/local/cuda-13.2 /opt/cuda
-./run-megine-muse.sh
+./serve-muse.sh
 ```
