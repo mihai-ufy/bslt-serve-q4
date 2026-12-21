@@ -3,11 +3,13 @@ git clone https://github.com/mihai-ufy/bslt-serve-q4.git
 chmod +x bslt-serve-q4/serve.sh
 
 ./bslt-serve-q4/serve.sh
-
 QUANT=NVFP4 ./bslt-serve-q4/serve.sh
 
+// muse dflash
+chmod +x bslt-serve-q4/run-megine-muse.sh
+./bslt-serve-q4/run-megine-muse.sh
 
-// muse
+// muse basalt
 chmod +x bslt-serve-q4/serve-muse.sh
 ./bslt-serve-q4/serve-muse.sh
 ```
@@ -20,4 +22,11 @@ while true
       echo "Disconnected (exit=$status), retrying in 3s..."
       sleep 3
   end
+```
+
+
+cuda issues (requires higher version of cuda e.g. 13-4.
+```
+ln -s /usr/local/cuda-13.2 /opt/cuda
+./run-megine-muse.sh
 ```
