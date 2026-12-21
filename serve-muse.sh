@@ -63,8 +63,7 @@ cat << EOF > basalt_config.json
       "vision": "${VISION_MODE}",
       "max-running": ${MAX_RUNNING},
       "answer-room": 16384,
-      "reasoning-effort": "xhigh",
-      "relaxed-drafting": 0.5
+      "reasoning-effort": "xhigh"
     }
   ],
   "engine": {
