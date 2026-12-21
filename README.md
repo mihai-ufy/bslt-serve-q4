@@ -8,8 +8,8 @@ flowchart LR
 
     subgraph Server["Remote GPU Host"]
         subgraph Stack["bslt-serve-q4"]
-            Q4["Qwen 4\n(serve.sh / NVFP4)"]
-            MUSE["Muse\n(serve-muse.sh)"]
+            Q4["Qwen 4"]
+            MUSE["Muse"]
         end
         CUDA["CUDA Runtime\n(/opt/cuda -> cuda-13.2)"]
     end
@@ -23,7 +23,8 @@ flowchart LR
 ## Setup
 
 ```bash
-git clone [https://github.com/mihai-ufy/bslt-serve-q4.git](https://github.com/mihai-ufy/bslt-serve-q4.git)
+git clone https://github.com/mihai-ufy/bslt-serve-q4.git
+
 chmod +x bslt-serve-q4/serve.sh
 ./bslt-serve-q4/serve.sh
 ```
@@ -39,7 +40,7 @@ QUANT=NVFP4 ./bslt-serve-q4/serve.sh
 ### Muse Glimmer Basalt
 
 ```bash
-chmod +x bslt-serve-q4/serve.sh
+chmod +x bslt-serve-q4/serve-muse.sh
 ./bslt-serve-q4/serve-muse.sh
 ```
 
