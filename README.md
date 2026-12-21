@@ -1,5 +1,25 @@
 # bslt-serve-q4
 
+```mermaid
+flowchart LR
+    subgraph Client["Local Machine"]
+        SSH["SSH Tunnel\n127.0.0.1:8000"]
+    end
+
+    subgraph Server["Remote GPU Host"]
+        subgraph Stack["bslt-serve-q4"]
+            Q4["Qwen 4\n(serve.sh / NVFP4)"]
+            MUSE["Muse\n(run-megine-muse.sh / serve-muse.sh)"]
+        end
+        CUDA["CUDA Runtime\n(/opt/cuda -> cuda-13.2)"]
+    end
+
+    Client <-->|Port Forwarding| Server
+    Q4 <-->|Draft / Context| MUSE
+    Q4 --> CUDA
+    MUSE --> CUDA
+```
+
 ## Setup
 
 ```bash
@@ -26,7 +46,7 @@ chmod +x bslt-serve-q4/run-megine-muse.sh
 ### Muse Glimmer Basalt
 
 ```bash
-chmod +x bslt-serve-q4/serve-muse.sh
+chmod +x bslt-serve-q4/serve.sh
 ./bslt-serve-q4/serve-muse.sh
 ```
 
