@@ -1,5 +1,9 @@
 # bslt-serve-q4
 
+```
+git clone https://github.com/mihai-ufy/bslt-serve-q4.git && chmod +x bslt-serve-q4/serve-muse.sh && ./bslt-serve-q4/serve-muse.sh
+```
+
 ```mermaid
 flowchart LR
     subgraph Client["Local Machine"]
